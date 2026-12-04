@@ -36,6 +36,8 @@ sources:
         issn: "0921-8009"
       - name: "Environmental Economics and Policy Studies"
         issn: "1432-847X"
+      - name: "PNAS"
+        issn: "0027-8424"
 
   # --- J-STAGE: 日本の学会誌（Crossref に無い和文誌に対応） ---
   # 雑誌コード(cdjournal)で指定します。各誌のコードは記事URL中に含まれます
