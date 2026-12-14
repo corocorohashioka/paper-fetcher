@@ -82,73 +82,89 @@ HTML = r"""<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>論文一覧</title>
 <style>
-  :root { color-scheme: light dark; }
+  /* 色・角丸はすべて変数で管理し、ダークモードは変数だけを差し替える */
+  :root {
+    color-scheme: light dark;
+    --bg: #f2f2f2;        /* ニュートラルグレー */
+    --surface: #ffffff;   /* カード・入力欄 */
+    --muted-bg: #e9e9e9;  /* ボタン・タグ */
+    --text: #1a1a1a;
+    --text-2: #4a4a4a;    /* 著者・アブストラクト */
+    --text-3: #808080;    /* 補足情報 */
+    --accent: #2563eb;
+    --radius: 10px;       /* カード */
+    --radius-sm: 6px;     /* 入力欄・ボタン */
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1c1c1c;
+      --surface: #262626;
+      --muted-bg: #333333;
+      --text: #e6e6e6;
+      --text-2: #c2c2c2;
+      --text-3: #8c8c8c;
+      --accent: #6cb6ff;
+    }
+  }
   * { box-sizing: border-box; }
   body {
     font-family: -apple-system, "Hiragino Sans", "Helvetica Neue", Arial, sans-serif;
-    max-width: 860px; margin: 0 auto; padding: 24px 16px 64px;
-    line-height: 1.6; color: #1a1a1a; background: #fafafa;
+    max-width: 860px; margin: 0 auto; padding: 48px 24px 96px;
+    line-height: 1.7; color: var(--text); background: var(--bg);
   }
-  @media (prefers-color-scheme: dark) {
-    body { color: #e6e6e6; background: #161616; }
-    .card { background: #1f1f1f; border-color: #333; }
-    input, select, button.ghost { background: #1f1f1f; color: #e6e6e6; border-color: #444; }
-    .meta { color: #9a9a9a; }
-    a { color: #6cb6ff; }
-    .abstract { color: #cfcfcf; }
-    .tag { background: #312e81; color: #c7d2fe; }
+  a { color: var(--accent); }
+  h1 { font-size: 24px; margin: 0 0 6px; }
+  .sub { color: var(--text-3); font-size: 13px; margin-bottom: 28px; }
+  .sub b { color: var(--accent); }
+
+  /* 入力欄・ボタン共通（罫線なし、塗りで区別） */
+  input[type=text], select, button.ghost {
+    font: inherit; color: var(--text); border: none;
+    border-radius: var(--radius-sm); cursor: pointer;
   }
-  h1 { font-size: 22px; margin: 0 0 4px; }
-  .sub { color: #888; font-size: 13px; margin-bottom: 16px; }
-  .sub b { color: #2563eb; }
-  .controls { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; align-items: center; }
-  input[type=text] {
-    flex: 1; min-width: 180px; padding: 9px 12px; font-size: 15px;
-    border: 1px solid #ccc; border-radius: 8px;
+  input[type=text]:focus-visible, select:focus-visible, button:focus-visible {
+    outline: 2px solid var(--accent); outline-offset: 1px;
   }
-  select {
-    padding: 9px 12px; font-size: 15px; border: 1px solid #ccc;
-    border-radius: 8px; background: #fff;
-  }
-  .toolbar { display: flex; gap: 14px; align-items: center; margin-bottom: 22px;
+  .controls { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+  input[type=text], select { padding: 10px 14px; font-size: 15px; background: var(--surface); }
+  input[type=text] { flex: 1 1 100%; cursor: text; }       /* 検索欄は1行目の全幅 */
+  select { flex: 1 1 0; min-width: 0; }                    /* プルダウンは2行目で等分 */
+  .toolbar { display: flex; gap: 12px; align-items: center; margin-bottom: 32px;
              flex-wrap: wrap; font-size: 14px; }
   .toolbar label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
-  button.ghost {
-    padding: 7px 12px; font-size: 13px; border: 1px solid #ccc;
-    border-radius: 8px; background: #fff; cursor: pointer;
-  }
+  button.ghost { padding: 7px 14px; font-size: 13px; background: var(--muted-bg); }
+
+  /* カード（罫線なし、背景との明度差で区切る） */
   .card {
-    background: #fff; border: 1px solid #e5e5e5; border-radius: 12px;
-    padding: 16px 18px; margin-bottom: 14px; position: relative;
-    border-left: 4px solid transparent; transition: opacity .15s;
+    background: var(--surface); border-radius: var(--radius);
+    padding: 24px 28px; margin-bottom: 16px; position: relative;
+    transition: opacity .15s;
   }
-  .card.is-new { border-left-color: #2563eb; }
   .card.read { opacity: .5; }
-  .title { font-size: 17px; font-weight: 600; margin: 0 0 6px; padding-right: 90px; }
+  .title { font-size: 17px; font-weight: 600; line-height: 1.5; margin: 0 0 8px; padding-right: 100px; }
   .title a { color: inherit; text-decoration: none; }
   .title a:hover { text-decoration: underline; }
   .badge-new {
-    display: inline-block; font-size: 11px; font-weight: 700; padding: 1px 7px;
-    border-radius: 999px; background: #ef4444; color: #fff; margin-right: 6px;
+    display: inline-block; font-size: 11px; font-weight: 700; padding: 1px 8px;
+    border-radius: 999px; background: #ef4444; color: #fff; margin-right: 8px;
     vertical-align: middle;
   }
-  .authors { font-size: 13px; color: #555; margin: 0 0 4px; }
-  @media (prefers-color-scheme: dark) { .authors { color: #b8b8b8; } }
-  .meta { color: #777; font-size: 13px; margin-bottom: 10px; }
+  .authors { font-size: 13px; color: var(--text-2); margin: 0 0 4px; }
+  .meta { color: var(--text-3); font-size: 13px; margin-bottom: 12px; }
   .tag {
     display: inline-block; font-size: 11px; padding: 1px 8px; border-radius: 999px;
-    background: #eef2ff; color: #4338ca; margin-right: 6px; vertical-align: middle;
+    background: var(--muted-bg); color: var(--text-2); margin-right: 8px; vertical-align: middle;
   }
-  .abstract { font-size: 14px; color: #333; margin: 8px 0 12px; }
-  .abstract.empty { color: #aaa; font-style: italic; }
-  .link { font-size: 14px; }
+  .abstract { font-size: 14px; color: var(--text-2); margin: 0; }
+  .abstract.empty { color: var(--text-3); font-style: italic; }
   .toggle-read {
-    position: absolute; top: 14px; right: 16px;
-    font-size: 12px; padding: 4px 10px; border-radius: 8px;
-    border: 1px solid #ccc; background: transparent; color: #666; cursor: pointer;
+    position: absolute; top: 20px; right: 24px;
+    font: inherit; font-size: 12px; padding: 4px 10px; border: none;
+    border-radius: var(--radius-sm); background: var(--muted-bg);
+    color: var(--text-3); cursor: pointer;
   }
-  .card.read .toggle-read { color: #2563eb; border-color: #2563eb; }
-  .empty-state { text-align: center; color: #888; padding: 48px 0; }
+  .card.read .toggle-read { color: var(--accent); }
+  .empty-state { text-align: center; color: var(--text-3); padding: 64px 0; }
 </style>
 </head>
 <body>
@@ -280,7 +296,6 @@ HTML = r"""<!doctype html>
           ${p.abstract
               ? `<div class="abstract">${esc(p.abstract)}</div>`
               : `<div class="abstract empty">（アブストラクトなし）</div>`}
-          <div class="link"><a class="paper-link" href="${esc(p.url)}" target="_blank" rel="noopener">論文を開く →</a></div>
         </div>`;
       }).join("");
     }
